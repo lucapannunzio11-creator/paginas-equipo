@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Cuotas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .container {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #111;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .resultado {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            background-color: #e9ecef;
+            display: none;
+        }
+        .resultado h2 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .resultado p {
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        .error {
+            color: #d9534f;
+            background-color: #fdf7f7;
+            border: 1px solid #f5c6cb;
+        }
+        .exito {
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>¿Conviene en cuotas?</h1>
+        
+        <div class="form-group">
+            <label for="precioContado">Precio de contado ($)</label>
+            <input type="number" id="precioContado" placeholder="Ej: 10000" min="0" step="any">
+        </div>
+
+        <div class="form-group">
+            <label for="precioCuotas">Precio total en cuotas ($)</label>
+            <input type="number" id="precioCuotas" placeholder="Ej: 12000" min="0" step="any">
+        </div>
+
+        <div class="form-group">
+            <label for="cantidadCuotas">Cantidad de cuotas</label>
+            <input type="number" id="cantidadCuotas" placeholder="Ej: 12" min="1" step="1">
+        </div>
+
+        <button onclick="calcular()">Calcular</button>
+
+        <div id="cajaResultado" class="resultado">
+            <h2 id="tituloResultado"></h2>
+            <p id="textoResultado"></p>
+        </div>
+    </div>
+
+    <script>
+        function calcular() {
+            const inputContado = document.getElementById('precioContado').value;
+            const inputCuotas = document.getElementById('precioCuotas').value;
+            const inputCantidad = document.getElementById('cantidadCuotas').value;
+            const cajaResultado = document.getElementById('cajaResultado');
+            const tituloResultado = document.getElementById('tituloResultado');
+            const textoResultado = document.getElementById('textoResultado');
+
+            // Validar que no estén vacíos y sean números válidos mayores a cero
+            if (inputContado === "" || inputCuotas === "" || inputCantidad === "") {
+                mostrarMensaje("Atención", "Por favor, completá todos los campos.", true);
+                return;
+            }
+
+            const contado = parseFloat(inputContado);
+            const totalCuotas = parseFloat(inputCuotas);
+            const cantidad = parseInt(inputCantidad);
+
+            if (isNaN(contado) || isNaN(totalCuotas) || isNaN(cantidad) || contado <= 0 || totalCuotas <= 0 || cantidad <= 0) {
+                mostrarMensaje("Error", "Por favor, ingresá números válidos mayores a cero.", true);
+                return;
+            }
+
+            const valorCuota = totalCuotas / cantidad;
+
+            if (totalCuotas === contado) {
+                mostrarMensaje("Es lo mismo", `El precio total en cuotas es igual al de contado. Pagues como pagues vas a gastar $${contado.toLocaleString('es-AR')}.`, false);
+            } else if (totalCuotas < contado) {
+                mostrarMensaje("¡Conviene en cuotas!", `¡Las cuotas salen menos que el contado! Pagás ${cantidad} cuotas de $${valorCuota.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} (Total: $${totalCuotas.toLocaleString('es-AR')}).`, false);
+            } else {
+                const diferencia = totalCuotas - contado;
+                mostrarMensaje("Conviene de contado", `Las cuotas tienen un recargo total de $${diferencia.toLocaleString('es-AR')}. Te sale más barato pagar los $${contado.toLocaleString('es-AR')} de contado.`, false);
+            }
+        }
+
+        function mostrarMensaje(titulo, texto, esError) {
+            const cajaResultado = document.getElementById('cajaResultado');
+            const tituloResultado = document.getElementById('tituloResultado');
+            const textoResultado = document.getElementById('textoResultado');
+
+            tituloResultado.textContent = titulo;
+            textoResultado.textContent = texto;
+
+            cajaResultado.style.display = "block";
+            if (esError) {
+                cajaResultado.className = "resultado error";
+            } else {
+                cajaResultado.className = "resultado exito";
+            }
+        }
+    </script>
+</body>
+</html>
